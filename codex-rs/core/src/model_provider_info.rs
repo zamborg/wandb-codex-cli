@@ -321,6 +321,31 @@ pub fn create_oss_provider_with_base_url(base_url: &str) -> ModelProviderInfo {
     }
 }
 
+pub fn create_wandb_provider() -> ModelProviderInfo {
+    ModelProviderInfo {
+        name: "Weights & Biases Inference".into(),
+        base_url: Some("https://api.inference.wandb.ai/v1".into()),
+        env_key: Some("WANDB_API_KEY".into()),
+        env_key_instructions: Some("Get your API key from https://wandb.ai/authorize".into()),
+        wire_api: WireApi::Chat,
+        query_params: None,
+        http_headers: Some(
+            [("project".to_string(), "zubin-dump".to_string())]
+                .into_iter()
+                .collect(),
+        ),
+        env_http_headers: Some(
+            [("project".to_string(), "WANDB_PROJECT".to_string())]
+                .into_iter()
+                .collect(),
+        ),
+        request_max_retries: None,
+        stream_max_retries: None,
+        stream_idle_timeout_ms: None,
+        requires_openai_auth: false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
@@ -410,6 +435,31 @@ env_http_headers = { "X-Example-Env-Header" = "EXAMPLE_ENV_VAR" }
         };
 
         let provider: ModelProviderInfo = toml::from_str(azure_provider_toml).unwrap();
+        assert_eq!(expected_provider, provider);
+    }
+
+    #[test]
+    fn test_create_wandb_provider() {
+        let expected_provider = ModelProviderInfo {
+            name: "Weights & Biases Inference".into(),
+            base_url: Some("https://api.inference.wandb.ai/v1".into()),
+            env_key: Some("WANDB_API_KEY".into()),
+            env_key_instructions: Some("Get your API key from https://wandb.ai/authorize".into()),
+            wire_api: WireApi::Chat,
+            query_params: None,
+            http_headers: Some(maplit::hashmap! {
+                "project".to_string() => "zubin-dump".to_string(),
+            }),
+            env_http_headers: Some(maplit::hashmap! {
+                "project".to_string() => "WANDB_PROJECT".to_string(),
+            }),
+            request_max_retries: None,
+            stream_max_retries: None,
+            stream_idle_timeout_ms: None,
+            requires_openai_auth: false,
+        };
+
+        let provider = create_wandb_provider();
         assert_eq!(expected_provider, provider);
     }
 }
