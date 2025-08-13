@@ -226,15 +226,15 @@ impl ModelProviderInfo {
 const DEFAULT_OLLAMA_PORT: u32 = 11434;
 
 pub const BUILT_IN_OSS_MODEL_PROVIDER_ID: &str = "oss";
+pub const BUILT_IN_WANDB_MODEL_PROVIDER_ID: &str = "wandb";
 
 /// Built-in default provider list.
 pub fn built_in_model_providers() -> HashMap<String, ModelProviderInfo> {
     use ModelProviderInfo as P;
 
-    // We do not want to be in the business of adjucating which third-party
-    // providers are bundled with Codex CLI, so we only include the OpenAI and
-    // open source ("oss") providers by default. Users are encouraged to add to
-    // `model_providers` in config.toml to add their own providers.
+    // We include OpenAI, open source ("oss"), and wandb providers by default.
+    // Users are encouraged to add to `model_providers` in config.toml to add 
+    // their own providers.
     [
         (
             "openai",
@@ -276,6 +276,7 @@ pub fn built_in_model_providers() -> HashMap<String, ModelProviderInfo> {
             },
         ),
         (BUILT_IN_OSS_MODEL_PROVIDER_ID, create_oss_provider()),
+        (BUILT_IN_WANDB_MODEL_PROVIDER_ID, create_wandb_provider()),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
